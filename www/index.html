@@ -15,7 +15,7 @@
     overflow: hidden;
   }
 
-  /* ============ SPLASH SCREEN ============ */
+  /* SPLASH */
   #splash {
     position: fixed;
     inset: 0;
@@ -27,111 +27,64 @@
     z-index: 9999;
     transition: opacity 0.6s ease, visibility 0.6s ease;
   }
-  #splash.hide {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
+  #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
   .splash-logo {
-    width: 120px;
-    height: 120px;
-    border-radius: 28px;
+    width: 120px; height: 120px; border-radius: 28px;
     animation: splashPop 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    opacity: 0;
-    transform: scale(0.3) rotate(-20deg);
+    opacity: 0; transform: scale(0.3) rotate(-20deg);
     box-shadow: 0 0 60px rgba(52, 211, 153, 0.35), 0 0 120px rgba(221, 42, 123, 0.2);
   }
   .splash-logo img { width: 100%; height: 100%; display: block; border-radius: 28px; }
   @keyframes splashPop {
-    0%   { opacity: 0; transform: scale(0.3) rotate(-20deg); }
-    60%  { opacity: 1; transform: scale(1.1) rotate(4deg); }
+    0% { opacity: 0; transform: scale(0.3) rotate(-20deg); }
+    60% { opacity: 1; transform: scale(1.1) rotate(4deg); }
     100% { opacity: 1; transform: scale(1) rotate(0deg); }
   }
   .splash-title {
-    margin-top: 22px;
-    font-size: 26px;
-    font-weight: 900;
-    letter-spacing: 4px;
+    margin-top: 22px; font-size: 26px; font-weight: 900; letter-spacing: 4px;
     background: linear-gradient(135deg, #34d399, #60a5fa, #dd2a7b);
-    -webkit-background-clip: text;
-    background-clip: text;
+    -webkit-background-clip: text; background-clip: text;
     -webkit-text-fill-color: transparent;
-    opacity: 0;
-    animation: splashFade 0.8s ease 0.9s forwards;
+    opacity: 0; animation: splashFade 0.8s ease 0.9s forwards;
   }
   .splash-tag {
-    margin-top: 6px;
-    font-size: 11px;
-    color: #666;
-    letter-spacing: 2px;
-    opacity: 0;
-    animation: splashFade 0.8s ease 1.2s forwards;
+    margin-top: 6px; font-size: 11px; color: #666; letter-spacing: 2px;
+    opacity: 0; animation: splashFade 0.8s ease 1.2s forwards;
   }
   .splash-dev {
-    position: absolute;
-    bottom: 48px;
-    font-size: 11px;
-    color: #888;
-    letter-spacing: 1px;
-    opacity: 0;
-    animation: splashFade 0.8s ease 1.6s forwards;
+    position: absolute; bottom: 48px; font-size: 11px; color: #888; letter-spacing: 1px;
+    opacity: 0; animation: splashFade 0.8s ease 1.6s forwards;
   }
   .splash-dev b { color: #34d399; }
   @keyframes splashFade {
     from { opacity: 0; transform: translateY(10px); }
-    to   { opacity: 1; transform: translateY(0); }
+    to { opacity: 1; transform: translateY(0); }
   }
   .splash-loader {
-    margin-top: 24px;
-    width: 80px;
-    height: 3px;
-    background: rgba(255, 255, 255, 0.08);
-    border-radius: 2px;
-    overflow: hidden;
-    opacity: 0;
-    animation: splashFade 0.5s ease 1.4s forwards;
+    margin-top: 24px; width: 80px; height: 3px;
+    background: rgba(255, 255, 255, 0.08); border-radius: 2px; overflow: hidden;
+    opacity: 0; animation: splashFade 0.5s ease 1.4s forwards;
   }
   .splash-loader-bar {
-    height: 100%;
-    width: 0%;
+    height: 100%; width: 0%;
     background: linear-gradient(90deg, #34d399, #60a5fa);
-    border-radius: 2px;
-    animation: splashLoad 1.2s ease 1.5s forwards;
+    border-radius: 2px; animation: splashLoad 1.2s ease 1.5s forwards;
   }
-  @keyframes splashLoad {
-    from { width: 0%; }
-    to   { width: 100%; }
-  }
+  @keyframes splashLoad { from { width: 0%; } to { width: 100%; } }
 
-  /* ============ MAIN APP ============ */
+  /* MAIN */
   #app {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    max-width: 520px;
-    margin: 0 auto;
-    background: #0a0a0a;
-    padding-bottom: 48px;
-    opacity: 0;
-    transition: opacity 0.5s ease;
+    display: flex; flex-direction: column; height: 100vh; max-width: 520px;
+    margin: 0 auto; background: #0a0a0a; padding-bottom: 48px;
+    opacity: 0; transition: opacity 0.5s ease;
   }
   #app.show { opacity: 1; }
 
   .topbar {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 12px;
-    background: #121212;
-    border-bottom: 1px solid #1e1e1e;
-    flex-shrink: 0;
+    display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+    background: #121212; border-bottom: 1px solid #1e1e1e; flex-shrink: 0;
   }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-  }
+  .brand { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
   .brand img { width: 30px; height: 30px; border-radius: 8px; display: block; }
   .brand-name { font-size: 13px; font-weight: 800; letter-spacing: 0.6px; color: #e8e8e8; white-space: nowrap; }
   .profile-btn {
@@ -359,7 +312,7 @@ const BROWSER_TYPES = [
   { type: 'edge',    label: 'Edge',    icon: 'E', cls: 'b-edge',    ua: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Mobile Safari/537.36 EdgA/125.0.0.0' },
 ];
 
-// ============ SPLASH LOGIC ============
+// ===== SPLASH LOGIC =====
 window.addEventListener('load', () => {
   setTimeout(() => {
     document.getElementById('splash').classList.add('hide');
@@ -367,7 +320,7 @@ window.addEventListener('load', () => {
   }, 3000);
 });
 
-// ============ APP LOGIC ============
+// ===== APP LOGIC =====
 function loadProfiles() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -478,9 +431,7 @@ function deleteProfile(id) {
   if (profiles.length <= 1) { toast('Keep at least one profile'); return; }
   if (!window.confirm('Delete this profile? Cookies/session will be lost.')) return;
   profiles = profiles.filter(p => p.id !== id);
-  if (activeId === id) {
-    activeId = profiles[0].id;
-  }
+  if (activeId === id) activeId = profiles[0].id;
   saveProfiles();
   renderTopbar();
   renderProfileList();
@@ -508,28 +459,16 @@ function closeDrawer() {
   document.getElementById('drawer-overlay').classList.remove('show');
 }
 
+// ===== OPEN INSTAGRAM — crash-free =====
 async function openInstagram() {
   const p = activeProfile();
   if (!p) return;
   document.getElementById('url-display').textContent = IG_URL;
   toast('Opening IG — ' + p.name);
-
-  try {
-    const { registerPlugin } = await import('@capacitor/core');
-    const ProfileWebView = registerPlugin('ProfileWebView');
-    await ProfileWebView.openWebView({
-      url: IG_URL,
-      profileId: p.id,
-      userAgent: p.ua,
-    });
-    return;
-  } catch (e) {
-    console.log('ProfileWebView failed, fallback to window.open', e);
-  }
-
   window.open(IG_URL, '_blank', 'noopener');
 }
 
+// ===== COPY COOKIES =====
 async function copyCookies() {
   toast('Reading cookies...');
   const preview = document.getElementById('cookie-preview');
@@ -568,7 +507,7 @@ async function copyCookies() {
     }
     return;
   } catch (e) {
-    console.log('Native CookiePlugin failed', e);
+    console.log('CookiePlugin failed', e);
   }
 
   const partial = document.cookie;
@@ -591,6 +530,7 @@ async function copyCookies() {
   }
 }
 
+// ===== CLEAR ALL DATA =====
 async function clearAllData() {
   const ok = window.confirm('Clear ALL data? All profiles + cookies will be deleted and new random profiles + device IDs generated.');
   if (!ok) return;
@@ -599,20 +539,10 @@ async function clearAllData() {
 
   try {
     const { registerPlugin } = await import('@capacitor/core');
-    const ProfileWebView = registerPlugin('ProfileWebView');
-    for (const p of profiles) {
-      try { await ProfileWebView.closeWebView({ profileId: p.id }); } catch (e) {}
-    }
-  } catch (e) {
-    console.log('ProfileWebView close skipped', e);
-  }
-
-  try {
-    const { registerPlugin } = await import('@capacitor/core');
     const CookiePlugin = registerPlugin('CookiePlugin');
     await CookiePlugin.clearCookies();
   } catch (e) {
-    console.log('Cookie clear skipped (no plugin)', e);
+    console.log('Cookie clear skipped', e);
   }
 
   try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
