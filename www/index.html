@@ -8,16 +8,24 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body {
-    background: #0a0a0a; color: #e8e8e8;
+    background: #0a0a0a;
+    color: #e8e8e8;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    height: 100vh; overflow: hidden;
+    height: 100vh;
+    overflow: hidden;
   }
 
   /* SPLASH */
   #splash {
-    position: fixed; inset: 0; background: #0a0a0a;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    z-index: 9999; transition: opacity 0.6s ease, visibility 0.6s ease;
+    position: fixed;
+    inset: 0;
+    background: #0a0a0a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
   }
   #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
   .splash-logo {
@@ -66,15 +74,26 @@
 
   /* MAIN */
   #app {
-    display: flex; flex-direction: column; height: 100vh; max-width: 520px;
-    margin: 0 auto; background: #0a0a0a; padding-bottom: 48px;
-    opacity: 0; transition: opacity 0.5s ease;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    max-width: 520px;
+    margin: 0 auto;
+    background: #0a0a0a;
+    padding-bottom: 48px;
+    opacity: 0;
+    transition: opacity 0.5s ease;
   }
   #app.show { opacity: 1; }
 
   .topbar {
-    display: flex; align-items: center; gap: 8px; padding: 10px 12px;
-    background: #121212; border-bottom: 1px solid #1e1e1e; flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #121212;
+    border-bottom: 1px solid #1e1e1e;
+    flex-shrink: 0;
   }
   .brand { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
   .brand img { width: 30px; height: 30px; border-radius: 8px; display: block; }
@@ -302,6 +321,7 @@ const BROWSER_TYPES = [
   { type: 'edge',    label: 'Edge',    icon: 'E', cls: 'b-edge',    ua: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Mobile Safari/537.36 EdgA/125.0.0.0' },
 ];
 
+// ===== SPLASH LOGIC =====
 window.addEventListener('load', () => {
   setTimeout(() => {
     document.getElementById('splash').classList.add('hide');
@@ -309,6 +329,7 @@ window.addEventListener('load', () => {
   }, 3000);
 });
 
+// ===== APP LOGIC =====
 function loadProfiles() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -447,28 +468,53 @@ function closeDrawer() {
   document.getElementById('drawer-overlay').classList.remove('show');
 }
 
-function openInstagram() {
+// ===== OPEN INSTAGRAM — InAppBrowser (inside app) =====
+async function openInstagram() {
   const p = activeProfile();
   if (!p) return;
   document.getElementById('url-display').textContent = IG_URL;
-  toast('Opening IG — ' + p.name);
-  window.open(IG_URL, '_blank', 'noopener');
+  toast('Opening IG inside app — ' + p.name);
+
+  try {
+    const mod = await import('@capacitor/inappbrowser');
+    const InAppBrowser = mod.InAppBrowser || mod.default;
+    if (InAppBrowser && InAppBrowser.open) {
+      await InAppBrowser.open({
+        url: IG_URL,
+        options: {
+          showURL: true,
+          showToolbar: true,
+          toolbarPosition: 'top',
+          showNavigationButtons: true,
+          clearCache: false,
+          clearCookies: false,
+        },
+      });
+      return;
+    }
+  } catch (e) {
+    console.log('InAppBrowser failed', e);
+  }
+
+  toast('InAppBrowser not available — rebuild needed');
 }
 
+// ===== COPY COOKIES =====
 function copyCookies() {
-  toast('Manual copy — Instagram open koro, tarpor browser menu theke copy koro');
+  toast('Reading cookies...');
   const preview = document.getElementById('cookie-preview');
   const partial = document.cookie || '';
   if (partial) {
     preview.textContent = partial;
     preview.classList.add('show');
     try { navigator.clipboard.writeText(partial); } catch (e) {}
-    toast('Partial cookies copied — ' + partial.length + ' chars');
+    toast('Cookies copied — ' + partial.length + ' chars');
   } else {
-    toast('No cookies available — login to Instagram first');
+    toast('No cookies — open IG inside app & login first');
   }
 }
 
+// ===== CLEAR ALL DATA =====
 function clearAllData() {
   const ok = window.confirm('Clear ALL data? All profiles will be deleted and new random profiles + device IDs generated.');
   if (!ok) return;
