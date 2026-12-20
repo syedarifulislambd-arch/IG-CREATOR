@@ -1,6 +1,7 @@
 package com.yafi.igcreator
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.os.Bundle
 import android.view.KeyEvent
 import android.webkit.CookieManager
@@ -10,9 +11,8 @@ import android.webkit.WebViewClient
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 
-class WebViewActivity : AppCompatActivity() {
+class WebViewActivity : Activity() {
 
     private var webView: WebView? = null
     private var urlText: TextView? = null
@@ -28,6 +28,7 @@ class WebViewActivity : AppCompatActivity() {
         root.orientation = LinearLayout.VERTICAL
         root.setBackgroundColor(0xFF0A0A0A.toInt())
 
+        // TOP BAR
         val topBar = LinearLayout(this)
         topBar.orientation = LinearLayout.HORIZONTAL
         topBar.setBackgroundColor(0xFF121212.toInt())
@@ -53,6 +54,7 @@ class WebViewActivity : AppCompatActivity() {
             LinearLayout.LayoutParams.WRAP_CONTENT
         ))
 
+        // WEBVIEW
         val wv = WebView(this)
         wv.layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
@@ -87,6 +89,7 @@ class WebViewActivity : AppCompatActivity() {
 
         root.addView(wv)
 
+        // BOTTOM NAV
         val bottomNav = LinearLayout(this)
         bottomNav.orientation = LinearLayout.HORIZONTAL
         bottomNav.setBackgroundColor(0xFF121212.toInt())
@@ -103,6 +106,7 @@ class WebViewActivity : AppCompatActivity() {
             webView?.loadUrl("https://www.instagram.com/")
         }
         val tabsBtn = makeNavBtn(android.R.drawable.ic_menu_agenda) {
+            // single tab
         }
         val menuBtn = makeNavBtn(android.R.drawable.ic_menu_more) {
             finish()
