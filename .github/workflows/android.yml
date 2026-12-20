@@ -43,6 +43,32 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Register WebView Plugin + Activity
+        run: |
+          KOTLIN_DIR="android/app/src/main/java/com/yafi/igcreator"
+          mkdir -p "$KOTLIN_DIR"
+          cp android-plugin/WebViewPlugin.kt "$KOTLIN_DIR/WebViewPlugin.kt"
+          cp android-plugin/WebViewActivity.kt "$KOTLIN_DIR/WebViewActivity.kt"
+
+          cat > "$KOTLIN_DIR/MainActivity.kt" << 'EOF'
+          package com.yafi.igcreator
+
+          import android.os.Bundle
+          import com.getcapacitor.BridgeActivity
+
+          class MainActivity : BridgeActivity() {
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  registerPlugin(WebViewPlugin::class.java)
+              }
+          }
+          EOF
+          rm -f "$KOTLIN_DIR/MainActivity.java"
+
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i '/<application>/a \
+            \        <activity android:name=".WebViewActivity" android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode" android:hardwareAccelerated="true" android:windowSoftInputMode="adjustResize" />' "$MANIFEST"
+
       - name: Build APK
         working-directory: android
         run: |
