@@ -1,0 +1,79 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Install Android SDK command line tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y wget unzip
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O /tmp/cmdline-tools.zip
+          mkdir -p $HOME/android-sdk/cmdline-tools
+          unzip -q /tmp/cmdline-tools.zip -d $HOME/android-sdk/cmdline-tools
+          mv $HOME/android-sdk/cmdline-tools/cmdline-tools $HOME/android-sdk/cmdline-tools/latest
+          echo "ANDROID_HOME=$HOME/android-sdk" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$HOME/android-sdk" >> $GITHUB_ENV
+          export PATH="$HOME/android-sdk/cmdline-tools/latest/bin:$PATH"
+          echo "$HOME/android-sdk/cmdline-tools/latest/bin" >> $GITHUB_PATH
+          yes | $HOME/android-sdk/cmdline-tools/latest/bin/sdkmanager --licenses || true
+          $HOME/android-sdk/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Install Capacitor
+        run: npm install
+
+      - name: Init Capacitor
+        run: |
+          npx cap init "IG CREATOR" com.yafi.igcreator --web-dir=www
+          npx cap add android
+          npx cap sync android
+
+      - name: Register Plugins
+        run: |
+          KOTLIN_DIR="android/app/src/main/java/com/yafi/igcreator"
+          mkdir -p "$KOTLIN_DIR"
+          cp android-plugin/CookiePlugin.kt "$KOTLIN_DIR/CookiePlugin.kt"
+          cp android-plugin/ProfileWebViewPlugin.kt "$KOTLIN_DIR/ProfileWebViewPlugin.kt"
+          cat > "$KOTLIN_DIR/MainActivity.kt" << 'EOF'
+          package com.yafi.igcreator
+
+          import android.os.Bundle
+          import com.getcapacitor.BridgeActivity
+
+          class MainActivity : BridgeActivity() {
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  registerPlugin(CookiePlugin::class.java)
+                  registerPlugin(ProfileWebViewPlugin::class.java)
+                  super.onCreate(savedInstanceState)
+              }
+          }
+          EOF
+          rm -f "$KOTLIN_DIR/MainActivity.java"
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ig-creator-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
