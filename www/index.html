@@ -440,38 +440,35 @@ function closeDrawer() {
   document.getElementById('drawer-overlay').classList.remove('show');
 }
 
-// ===== AUTO OPEN INSTAGRAM — window.Capacitor.Plugins (no dynamic import) =====
+// ===== AUTO OPEN INSTAGRAM — Capacitor registerPlugin =====
 async function openInstagram() {
   const p = activeProfile();
   if (!p) return;
   document.getElementById('url-display').textContent = IG_URL;
   toast('Opening IG — ' + p.name);
 
-  // Capacitor native bridge — window.Capacitor.Plugins
-  const Cap = window.Capacitor;
-  const Plugin = Cap && Cap.Plugins && Cap.Plugins.WebViewPlugin;
-
-  if (Plugin && Plugin.open) {
-    try {
-      await Plugin.open({ url: IG_URL, userAgent: p.ua });
-      return;
-    } catch (e) {
-      console.log('WebViewPlugin.open error', e);
-      toast('Open failed: ' + (e.message || e));
+  try {
+    if (window.Capacitor && window.Capacitor.registerPlugin) {
+      const WebViewPlugin = window.Capacitor.registerPlugin('WebViewPlugin');
+      await WebViewPlugin.open({ url: IG_URL, userAgent: p.ua });
       return;
     }
+  } catch (e) {
+    console.log('registerPlugin failed', e);
   }
 
-  console.log('Plugin not ready, retrying in 1s...');
-  setTimeout(() => {
-    const Cap2 = window.Capacitor;
-    const Plugin2 = Cap2 && Cap2.Plugins && Cap2.Plugins.WebViewPlugin;
-    if (Plugin2 && Plugin2.open) {
-      Plugin2.open({ url: IG_URL, userAgent: p.ua });
-    } else {
-      toast('WebView plugin missing — rebuild needed');
+  try {
+    const Cap = window.Capacitor;
+    const Plugin = Cap && Cap.Plugins && Cap.Plugins.WebViewPlugin;
+    if (Plugin && Plugin.open) {
+      await Plugin.open({ url: IG_URL, userAgent: p.ua });
+      return;
     }
-  }, 1000);
+  } catch (e) {
+    console.log('Plugins.WebViewPlugin failed', e);
+  }
+
+  toast('WebView plugin missing — check build');
 }
 
 // ===== COPY COOKIES =====
@@ -479,48 +476,46 @@ async function copyCookies() {
   toast('Reading cookies...');
   const preview = document.getElementById('cookie-preview');
 
-  const Cap = window.Capacitor;
-  const Plugin = Cap && Cap.Plugins && Cap.Plugins.WebViewPlugin;
-
-  if (!Plugin || !Plugin.getCookies) {
-    toast('Cookie plugin missing');
-    return;
-  }
-
   try {
-    const res = await Plugin.getCookies({ url: IG_URL });
-    const cookies = res.cookies || '';
+    if (window.Capacitor && window.Capacitor.registerPlugin) {
+      const WebViewPlugin = window.Capacitor.registerPlugin('WebViewPlugin');
+      const res = await WebViewPlugin.getCookies({ url: IG_URL });
+      const cookies = res.cookies || '';
 
-    if (!cookies || cookies.length === 0) {
-      toast('No cookies found — open Instagram & login first');
+      if (!cookies || cookies.length === 0) {
+        toast('No cookies found — open Instagram & login first');
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(cookies);
+        toast('Cookies copied — ' + cookies.length + ' chars');
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = cookies;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        toast('Cookies copied — ' + cookies.length + ' chars');
+      }
+
+      preview.textContent = cookies;
+      preview.classList.add('show');
+
+      if (cookies.includes('sessionid=')) {
+        toast('✅ sessionid captured — ready to login elsewhere');
+      } else {
+        toast('⚠️ No sessionid — login to Instagram first');
+      }
       return;
     }
-
-    try {
-      await navigator.clipboard.writeText(cookies);
-      toast('Cookies copied — ' + cookies.length + ' chars');
-    } catch (e) {
-      const ta = document.createElement('textarea');
-      ta.value = cookies;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      toast('Cookies copied — ' + cookies.length + ' chars');
-    }
-
-    preview.textContent = cookies;
-    preview.classList.add('show');
-
-    if (cookies.includes('sessionid=')) {
-      toast('✅ sessionid captured — ready to login elsewhere');
-    } else {
-      toast('⚠️ No sessionid — login to Instagram first');
-    }
   } catch (e) {
-    console.log('getCookies error', e);
+    console.log('CookiePlugin failed', e);
     toast('Cookie read failed: ' + (e.message || e));
   }
+
+  toast('Cookie plugin missing');
 }
 
 function clearAllData() {
