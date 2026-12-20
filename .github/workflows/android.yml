@@ -50,9 +50,6 @@ jobs:
           cp android-plugin/MainActivity.kt "$KOTLIN_DIR/MainActivity.kt"
           rm -f "$KOTLIN_DIR/MainActivity.java"
 
-          MANIFEST="android/app/src/main/AndroidManifest.xml"
-          sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:theme="@android:style\/Theme.Black.NoTitleBar.Fullscreen"/' "$MANIFEST"
-
       - name: Build APK
         working-directory: android
         run: |
