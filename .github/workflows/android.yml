@@ -43,18 +43,15 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Register WebView Plugin + Activity
+      - name: Replace MainActivity
         run: |
           KOTLIN_DIR="android/app/src/main/java/com/yafi/igcreator"
           mkdir -p "$KOTLIN_DIR"
-          cp android-plugin/WebViewPlugin.kt "$KOTLIN_DIR/WebViewPlugin.kt"
-          cp android-plugin/WebViewActivity.kt "$KOTLIN_DIR/WebViewActivity.kt"
           cp android-plugin/MainActivity.kt "$KOTLIN_DIR/MainActivity.kt"
           rm -f "$KOTLIN_DIR/MainActivity.java"
 
           MANIFEST="android/app/src/main/AndroidManifest.xml"
-          sed -i '/<application>/a \
-            \        <activity android:name=".WebViewActivity" android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode" android:hardwareAccelerated="true" android:windowSoftInputMode="adjustResize" />' "$MANIFEST"
+          sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:theme="@android:style\/Theme.Black.NoTitleBar.Fullscreen"/' "$MANIFEST"
 
       - name: Build APK
         working-directory: android
