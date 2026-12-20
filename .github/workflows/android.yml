@@ -58,9 +58,9 @@ jobs:
 
           class MainActivity : BridgeActivity() {
               override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
                   registerPlugin(CookiePlugin::class.java)
                   registerPlugin(ProfileWebViewPlugin::class.java)
-                  super.onCreate(savedInstanceState)
               }
           }
           EOF
