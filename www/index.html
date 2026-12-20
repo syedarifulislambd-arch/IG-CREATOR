@@ -15,7 +15,6 @@
     overflow: hidden;
   }
 
-  /* SPLASH */
   #splash {
     position: fixed;
     inset: 0;
@@ -72,7 +71,6 @@
   }
   @keyframes splashLoad { from { width: 0%; } to { width: 100%; } }
 
-  /* MAIN */
   #app {
     display: flex;
     flex-direction: column;
@@ -321,7 +319,6 @@ const BROWSER_TYPES = [
   { type: 'edge',    label: 'Edge',    icon: 'E', cls: 'b-edge',    ua: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Mobile Safari/537.36 EdgA/125.0.0.0' },
 ];
 
-// ===== SPLASH LOGIC =====
 window.addEventListener('load', () => {
   setTimeout(() => {
     document.getElementById('splash').classList.add('hide');
@@ -329,7 +326,6 @@ window.addEventListener('load', () => {
   }, 3000);
 });
 
-// ===== APP LOGIC =====
 function loadProfiles() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -468,7 +464,7 @@ function closeDrawer() {
   document.getElementById('drawer-overlay').classList.remove('show');
 }
 
-// ===== OPEN INSTAGRAM — InAppBrowser (inside app) =====
+// ===== OPEN INSTAGRAM — @capacitor/browser (inside app) =====
 async function openInstagram() {
   const p = activeProfile();
   if (!p) return;
@@ -476,30 +472,23 @@ async function openInstagram() {
   toast('Opening IG inside app — ' + p.name);
 
   try {
-    const mod = await import('@capacitor/inappbrowser');
-    const InAppBrowser = mod.InAppBrowser || mod.default;
-    if (InAppBrowser && InAppBrowser.open) {
-      await InAppBrowser.open({
+    const mod = await import('@capacitor/browser');
+    const Browser = mod.Browser || mod.default;
+    if (Browser && Browser.open) {
+      await Browser.open({
         url: IG_URL,
-        options: {
-          showURL: true,
-          showToolbar: true,
-          toolbarPosition: 'top',
-          showNavigationButtons: true,
-          clearCache: false,
-          clearCookies: false,
-        },
+        presentationStyle: 'fullscreen',
+        toolbarColor: '#0a0a0a',
       });
       return;
     }
   } catch (e) {
-    console.log('InAppBrowser failed', e);
+    console.log('Browser plugin failed', e);
   }
 
-  toast('InAppBrowser not available — rebuild needed');
+  toast('Browser plugin not available — rebuild needed');
 }
 
-// ===== COPY COOKIES =====
 function copyCookies() {
   toast('Reading cookies...');
   const preview = document.getElementById('cookie-preview');
@@ -514,7 +503,6 @@ function copyCookies() {
   }
 }
 
-// ===== CLEAR ALL DATA =====
 function clearAllData() {
   const ok = window.confirm('Clear ALL data? All profiles will be deleted and new random profiles + device IDs generated.');
   if (!ok) return;
