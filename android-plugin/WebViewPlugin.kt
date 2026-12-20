@@ -1,6 +1,8 @@
 package com.yafi.igcreator
 
 import android.annotation.SuppressLint
+import android.os.Handler
+import android.os.Looper
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
@@ -24,16 +26,19 @@ class WebViewPlugin : Plugin() {
         val url = call.getString("url") ?: "https://www.instagram.com/"
         val ua = call.getString("userAgent")
 
-        activity?.runOnUiThread {
-            try {
-                val act = activity
-                if (act == null) {
-                    call.reject("No activity")
-                    return@runOnUiThread
-                }
+        val act = activity
+        if (act == null) {
+            call.reject("No activity")
+            return
+        }
 
+        // Must run on main thread + post to avoid bridge layout conflict
+        Handler(Looper.getMainLooper()).post {
+            try {
+                // remove old webview
                 webView?.let { old ->
-                    (old.parent as? ViewGroup)?.removeView(old)
+                    val p = old.parent
+                    if (p is ViewGroup) p.removeView(old)
                     old.destroy()
                     webView = null
                 }
@@ -64,9 +69,14 @@ class WebViewPlugin : Plugin() {
                 wv.webViewClient = WebViewClient()
                 wv.webChromeClient = WebChromeClient()
 
+                // Add to content root — safely
                 val root = act.findViewById<ViewGroup>(android.R.id.content)
-                root.addView(wv)
+                if (root == null) {
+                    call.reject("Root view not found")
+                    return@post
+                }
 
+                root.addView(wv, 0)
                 wv.loadUrl(url)
                 webView = wv
 
@@ -81,10 +91,11 @@ class WebViewPlugin : Plugin() {
 
     @PluginMethod
     fun close(call: PluginCall) {
-        activity?.runOnUiThread {
+        Handler(Looper.getMainLooper()).post {
             try {
                 webView?.let { wv ->
-                    (wv.parent as? ViewGroup)?.removeView(wv)
+                    val p = wv.parent
+                    if (p is ViewGroup) p.removeView(wv)
                     wv.destroy()
                     webView = null
                 }
