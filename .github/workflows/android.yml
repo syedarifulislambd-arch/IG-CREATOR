@@ -20,7 +20,7 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Install Android SDK command line tools
+      - name: Install Android SDK
         run: |
           sudo apt-get update
           sudo apt-get install -y wget unzip
@@ -30,7 +30,6 @@ jobs:
           mv $HOME/android-sdk/cmdline-tools/cmdline-tools $HOME/android-sdk/cmdline-tools/latest
           echo "ANDROID_HOME=$HOME/android-sdk" >> $GITHUB_ENV
           echo "ANDROID_SDK_ROOT=$HOME/android-sdk" >> $GITHUB_ENV
-          export PATH="$HOME/android-sdk/cmdline-tools/latest/bin:$PATH"
           echo "$HOME/android-sdk/cmdline-tools/latest/bin" >> $GITHUB_PATH
           yes | $HOME/android-sdk/cmdline-tools/latest/bin/sdkmanager --licenses || true
           $HOME/android-sdk/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
@@ -44,12 +43,11 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Register Plugins
+      - name: Register CookiePlugin
         run: |
           KOTLIN_DIR="android/app/src/main/java/com/yafi/igcreator"
           mkdir -p "$KOTLIN_DIR"
           cp android-plugin/CookiePlugin.kt "$KOTLIN_DIR/CookiePlugin.kt"
-          cp android-plugin/ProfileWebViewPlugin.kt "$KOTLIN_DIR/ProfileWebViewPlugin.kt"
           cat > "$KOTLIN_DIR/MainActivity.kt" << 'EOF'
           package com.yafi.igcreator
 
@@ -60,7 +58,6 @@ jobs:
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
                   registerPlugin(CookiePlugin::class.java)
-                  registerPlugin(ProfileWebViewPlugin::class.java)
               }
           }
           EOF
