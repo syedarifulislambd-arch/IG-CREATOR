@@ -43,12 +43,17 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Replace MainActivity
+      - name: Copy Kotlin files
         run: |
           KOTLIN_DIR="android/app/src/main/java/com/yafi/igcreator"
           mkdir -p "$KOTLIN_DIR"
           cp android-plugin/MainActivity.kt "$KOTLIN_DIR/MainActivity.kt"
+          cp android-plugin/BrowserActivity.kt "$KOTLIN_DIR/BrowserActivity.kt"
           rm -f "$KOTLIN_DIR/MainActivity.java"
+
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i '/<\/application>/i \
+            \        <activity android:name=".BrowserActivity" android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode" android:hardwareAccelerated="true" android:windowSoftInputMode="adjustResize" />' "$MANIFEST"
 
       - name: Build APK
         working-directory: android
