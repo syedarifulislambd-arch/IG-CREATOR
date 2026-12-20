@@ -43,26 +43,6 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Register CookiePlugin
-        run: |
-          KOTLIN_DIR="android/app/src/main/java/com/yafi/igcreator"
-          mkdir -p "$KOTLIN_DIR"
-          cp android-plugin/CookiePlugin.kt "$KOTLIN_DIR/CookiePlugin.kt"
-          cat > "$KOTLIN_DIR/MainActivity.kt" << 'EOF'
-          package com.yafi.igcreator
-
-          import android.os.Bundle
-          import com.getcapacitor.BridgeActivity
-
-          class MainActivity : BridgeActivity() {
-              override fun onCreate(savedInstanceState: Bundle?) {
-                  super.onCreate(savedInstanceState)
-                  registerPlugin(CookiePlugin::class.java)
-              }
-          }
-          EOF
-          rm -f "$KOTLIN_DIR/MainActivity.java"
-
       - name: Build APK
         working-directory: android
         run: |
